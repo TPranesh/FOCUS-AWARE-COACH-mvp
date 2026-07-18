@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus-Aware Socratic AI Coach MVP</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+
+<body>
+
+    <!-- App Header -->
+    <header class="app-header">
+        <div class="brand-section">
+            <h1>Focus-Aware Socratic Coach</h1>
+            <span>ADHD Self-Regulated Learning Support (MVP)</span>
+        </div>
+
+        <div class="telemetry-status-bar">
+            <!-- Home / Change Mode Button -->
+            <button id="home-btn" class="home-btn" style="display: none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Change Mode</span>
+            </button>
+
+            <!-- Toggle Code Editor Button -->
+            <button id="toggle-editor-btn" class="toggle-editor-btn" style="display: none;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span id="toggle-editor-btn-text">Hide Editor</span>
+            </button>
+
+            <!-- Blur Counter Telemetry -->
+            <div class="telemetry-badge" title="Number of times window lost focus">
+                <span>Distraction Count:</span>
+                <strong id="blur-counter">0</strong>
+            </div>
+
+            <!-- Attention Status Badge -->
+            <div id="attention-status" class="attention-badge focused">
+                <span class="status-dot"></span>
+                <span id="attention-text">Focused</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Centered Catchphrase -->
+    <div class="app-catchphrase">
+        <h2>EXPLORE PROGRAMMING IN YOUR OWN WAY</h2>
+    </div>
+
+    <!-- Onboarding Landing Container -->
+    <div id="onboarding-container" class="onboarding-view">
+        <div class="onboarding-cards">
+            <!-- Card 1: Concept Socratic Coach -->
+            <div class="onboarding-card concept-card">
+                <div class="card-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+                <h3>Concept Socratic Coach</h3>
+                <p>Build coding skills step-by-step with real-world analogies, scaffolded hints, and quick check-ins.
+                </p>
+                <div class="onboarding-action">
+                    <span class="action-label">Select a topic to start:</span>
+                    <div class="topic-options-grid">
+                        <button class="topic-opt-btn" data-topic="variables"> Variables</button>
+                        <button class="topic-opt-btn" data-topic="if_else">If Else</button>
+                        <button class="topic-opt-btn" data-topic="loops"> Loops</button>
+                        <button class="topic-opt-btn" data-topic="functions"> Functions</button>
+                        <button class="topic-opt-btn" data-topic="arrays"> Arrays</button>
+                        <button class="topic-opt-btn" data-topic="oop"> OOP (Classes)</button>
+                        <button class="topic-opt-btn" data-topic="recursion"> Recursion</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Open Socratic Coach -->
+            <div class="onboarding-card open-card">
+                <div class="card-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+                <h3>Go ahead ask whats in your mind</h3>
+                <p class="open-subtext">clear your coding doubt</p>
+                <div class="onboarding-action open-action">
+                    <button id="start-open-chat-btn" class="start-btn">
+                        <span>Start Open Debugging Chat</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Container -->
+    <main id="main-workspace" class="workspace" style="display: none;">
+
+        <!-- Left Pane: Code Editor -->
+        <section class="panel editor-panel" aria-label="Code Editor Panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    <span>Python Code Editor</span>
+                </div>
+
+                <!-- Active Topic Selector -->
+                <div id="topic-selector-wrapper" class="task-selector-wrapper">
+                    <label for="task-select" style="display:none;">Active Topic</label>
+                    <select id="task-select" class="task-selector">
+                        <option value="" disabled selected>-- Select a Topic --</option>
+                        <option value="variables">Topic: Variables</option>
+                        <option value="if_else">Topic: If Else</option>
+                        <option value="loops">Topic: Loops</option>
+                        <option value="functions">Topic: Functions</option>
+                        <option value="arrays">Topic: Arrays</option>
+                        <option value="oop">Topic: OOP (Classes)</option>
+                        <option value="recursion">Topic: Recursion</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Code Input Container -->
+            <div class="editor-container">
+                <textarea id="code-editor" class="code-textarea" spellcheck="false"
+                    placeholder="# Write your Python code here...&#10;# Choose a learning mode above and explore concepts Socratic style!"></textarea>
+            </div>
+
+            <!-- Code Actions Footer -->
+            <div class="panel-footer">
+                <span style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">Python
+                    3.x</span>
+                <button id="submit-code" class="submit-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                    Submit Code
+                </button>
+            </div>
+        </section>
+
+        <!-- Right Pane: Socratic Chat -->
+        <section class="panel chat-panel" aria-label="Socratic Chat Panel">
+            <div id="chat-header-pane" class="panel-header" style="padding: 1rem 1.25rem;">
+                <div id="chat-header-title" class="panel-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span id="chat-header-text">Socratic Coach</span>
+                </div>
+            </div>
+
+            <!-- Message Timelines -->
+            <div id="concept-chat-messages" class="chat-container"></div>
+            <div id="open-chat-messages" class="chat-container" style="display: none;"></div>
+
+            <!-- User Response Input Footer -->
+            <div class="chat-input-wrapper">
+                <input id="chat-input" type="text" class="chat-input" placeholder="Type your response to the coach..."
+                    autocomplete="off">
+                <button id="send-chat" class="send-btn" aria-label="Send message">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Main interactive logic script (Created in a later chunk) -->
+    <script src="app.js?v=1.0.2"></script>
+</body>
+
+</html>
